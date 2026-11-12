@@ -168,9 +168,9 @@
   .post-card {
     display: flex;
     flex-direction: column;
-    background-color: #0a0a0a;
-    border: 1px solid #1a1a1a;
-    border-radius: 12px;
+    background-color: #0b0e11;
+    border: 1px solid #202327;
+    border-radius: 6px;
     overflow: hidden;
     cursor: pointer;
     transition: border-color 150ms;
@@ -178,8 +178,105 @@
   .post-card:hover {
     border-color: #2a2a2a;
   }
+  .post-card:focus-visible,
+  .post-icon-btn:focus-visible,
+  .post-source-link:focus-visible {
+    outline: 2px solid #5b9cf6;
+    outline-offset: 3px;
+  }
   .post-card.post-read {
-    opacity: 0.7;
+    opacity: 0.82;
+  }
+  .post-media {
+    position: relative;
+    background: #111;
+  }
+  .post-media-image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #111;
+    background-position: center;
+    background-size: cover;
+  }
+  .post-media-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #34383d;
+    font-size: 3rem;
+  }
+  .post-header {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px 16px;
+    color: #fff;
+    background: linear-gradient(180deg, rgb(0 0 0 / 72%), transparent);
+  }
+  .post-header .post-avatar-img,
+  .post-header .post-avatar-fallback {
+    border: 1px solid rgb(255 255 255 / 65%);
+  }
+  .post-author {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    line-height: 1.35;
+  }
+  .post-source-link {
+    margin-left: auto;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .post-source-link span { margin-left: 8px; font-size: 17px; }
+  .post-body {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 10px 12px 13px;
+  }
+  .post-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 29px;
+  }
+  .post-icon-btn {
+    display: inline-flex;
+    width: 27px;
+    height: 27px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: #e7e9eb;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .post-icon-btn:hover { color: #9fbefc; }
+  .post-icon-btn.post-star-btn:not(.starred) { color: #e7e9eb; }
+  .post-icon-btn svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .post-icon-btn.starred svg { fill: #e8b840; stroke: #e8b840; }
+  .post-bookmark-btn { margin-left: auto; }
+  .post-body h2 { margin: 0; }
+  .post-body p { margin: 0; }
+  .post-tags { margin-top: 2px; }
+  @media (max-width: 640px) {
+    .post-card { border-radius: 0; border-right: 0; border-left: 0; }
+    .post-body { padding-right: 12px; padding-left: 12px; }
   }
 
   /* Article / post star buttons */

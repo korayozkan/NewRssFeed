@@ -415,15 +415,16 @@ function renderHomepage() {
 
   cardsList.innerHTML = posts.map(function(item) {
     const a = item.article;
+    const postUrl = safePostUrl(a.url);
 
     // Görsel bölümü
     const imageHtml = a.image
-      ? '<div class="w-full aspect-video bg-cover bg-center bg-[#111]" style="background-image:url(' + escHtml(a.image) + ')" role="img" aria-label="' + escHtml(a.title) + '"></div>'
-      : '<div class="w-full aspect-video bg-[#111] flex items-center justify-center"><span class="text-4xl text-[#333]">' + escHtml(a.feedName.charAt(0)) + '</span></div>';
+      ? '<div class="post-media-image" style="background-image:url(' + escHtml(a.image) + ')" role="img" aria-label="' + escHtml(a.title) + '"></div>'
+      : '<div class="post-media-image post-media-placeholder"><span>' + escHtml(a.feedName.charAt(0)) + '</span></div>';
 
     // Etiketler
     const tagsHtml = (a.tags && a.tags.length)
-      ? '<div class="flex flex-wrap gap-1">' +
+      ? '<div class="post-tags flex flex-wrap gap-1">' +
           a.tags.slice(0, 3).map(function(t) { return '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#111] border border-[#1a1a1a] text-[#555]">' + escHtml(t) + '</span>'; }).join('') +
         '</div>'
       : '';
@@ -432,40 +433,32 @@ function renderHomepage() {
       ' data-id="' + escHtml(a.id) + '" tabindex="0" role="article" aria-label="' + escHtml(a.title) + '">' +
 
       // ── Üst: kaynak bilgisi ──
-      '<header class="flex items-center gap-2 p-3">' +
+      '<div class="post-media">' + imageHtml +
+      '<header class="post-header">' +
         '<div class="relative w-8 h-8 shrink-0">' +
           (a.favicon
             ? '<img class="post-avatar-img w-8 h-8 rounded-full object-cover" src="' + escHtml(a.favicon) + '" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'flex\'">'
             : '') +
-          '<span class="w-8 h-8 rounded-full bg-[#1a1a1a] flex items-center justify-center text-xs text-[#888]" style="' + (a.favicon ? 'display:none' : '') + '">' + escHtml(a.feedName.charAt(0)) + '</span>' +
+          '<span class="post-avatar-fallback w-8 h-8 rounded-full bg-[#1a1a1a] flex items-center justify-center text-xs text-[#888]" style="' + (a.favicon ? 'display:none' : '') + '">' + escHtml(a.feedName.charAt(0)) + '</span>' +
         '</div>' +
-        '<div class="flex flex-col min-w-0">' +
-          '<span class="text-[13px] font-medium text-[#ddd] truncate">' + escHtml(a.feedName) + '</span>' +
-          '<time class="text-[11px] text-[#555]">' + formatDate(a.date) + '</time>' +
+        '<div class="post-author min-w-0">' +
+          '<span class="text-[13px] font-semibold text-white truncate">' + escHtml(a.feedName) + '</span>' +
+          '<time class="text-[11px] text-white/80">' + formatDate(a.date) + '</time>' +
         '</div>' +
-        '<button class="post-star-btn ml-auto p-1 text-[#444] hover:text-star bg-transparent border-0 cursor-pointer text-base' + (a.starred ? ' starred' : '') + '" data-id="' + escHtml(a.id) + '" aria-label="' + (a.starred ? 'Yıldızı kaldır' : 'Yıldız ekle') + '" title="Yıldız">' +
-          (a.starred ? '★' : '☆') +
-        '</button>' +
-      '</header>' +
-
-      // ── Görsel ──
-      imageHtml +
+        (postUrl ? '<a class="post-source-link" href="' + escHtml(postUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Kaynakta aç">Aç <span aria-hidden="true">↗</span></a>' : '') +
+      '</header></div>' +
 
       // ── Alt: başlık + aksiyon ──
-      '<div class="p-3 flex flex-col gap-2">' +
+      '<div class="post-body">' +
+        '<div class="post-actions">' +
+          '<button class="post-read-btn post-icon-btn" data-id="' + escHtml(a.id) + '" aria-label="Haberi oku" title="Haberi oku">' + renderPostIcon('read') + '</button>' +
+          '<button class="post-share-btn post-icon-btn" data-id="' + escHtml(a.id) + '" data-url="' + escHtml(postUrl) + '" data-title="' + escHtml(a.title) + '" aria-label="Haberi paylaş" title="Haberi paylaş">' + renderPostIcon('share') + '</button>' +
+          (postUrl ? '<a class="post-open-btn post-icon-btn" href="' + escHtml(postUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Orijinal gönderiyi aç" title="Orijinal gönderiyi aç">' + renderPostIcon('external') + '</a>' : '') +
+          '<button class="post-star-btn post-icon-btn post-bookmark-btn' + (a.starred ? ' starred' : '') + '" data-id="' + escHtml(a.id) + '" aria-label="' + (a.starred ? 'Kaydedilenlerden çıkar' : 'Gönderiyi kaydet') + '" title="Kaydet">' + renderPostIcon('bookmark') + '</button>' +
+        '</div>' +
         '<h2 class="text-[15px] font-semibold text-[#ddd] leading-snug">' + escHtml(a.title) + '</h2>' +
         (a.desc ? '<p class="text-[13px] text-[#666] line-clamp-3">' + escHtml(a.desc) + '</p>' : '') +
         tagsHtml +
-        '<div class="flex gap-2 mt-1">' +
-          '<button class="post-action-btn post-read-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] text-[#888] bg-[#111] border border-[#1a1a1a] hover:text-[#ddd] hover:border-[#2a2a2a] cursor-pointer" data-id="' + escHtml(a.id) + '" aria-label="Oku">' +
-            '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>' +
-            '<span>Oku</span>' +
-          '</button>' +
-          '<a class="post-action-btn post-open-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] text-[#888] bg-[#111] border border-[#1a1a1a] hover:text-[#ddd] hover:border-[#2a2a2a] cursor-pointer no-underline" href="' + escHtml(a.url || '#') + '" target="_blank" rel="noopener noreferrer" aria-label="Orijinalde aç">' +
-            '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
-            '<span>Aç</span>' +
-          '</a>' +
-        '</div>' +
       '</div>' +
     '</li>';
   }).join('');
@@ -476,11 +469,13 @@ function renderHomepage() {
     card.addEventListener('click', function(e) {
       if (e.target.closest('.post-star-btn') ||
           e.target.closest('.post-read-btn') ||
-          e.target.closest('.post-open-btn')) return;
+          e.target.closest('.post-share-btn') ||
+          e.target.closest('a')) return;
       openModal(card.dataset.id);
+      syncPostReadState(card);
     });
     card.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') openModal(card.dataset.id);
+      if (e.target === card && e.key === 'Enter') openModal(card.dataset.id);
     });
   });
 
@@ -489,8 +484,8 @@ function renderHomepage() {
       e.stopPropagation();
       const starred = toggleStar(btn.dataset.id);
       btn.classList.toggle('starred', starred);
-      btn.textContent = starred ? '★' : '☆';
-      btn.setAttribute('aria-label', starred ? 'Yıldızı kaldır' : 'Yıldız ekle');
+      btn.setAttribute('aria-label', starred ? 'Kaydedilenlerden çıkar' : 'Gönderiyi kaydet');
+      btn.title = starred ? 'Kaydedilenlerden çıkar' : 'Gönderiyi kaydet';
       renderFeedList();
     });
   });
@@ -499,8 +494,53 @@ function renderHomepage() {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
       openModal(btn.dataset.id);
+      syncPostReadState(btn.closest('.post-card'));
     });
   });
+  qsa('.post-share-btn', cardsList).forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const shareData = { title: btn.dataset.title, url: btn.dataset.url };
+      if (navigator.share) {
+        navigator.share(shareData).catch(function(error) {
+          if (error.name !== 'AbortError') showToast('Paylaşım açılamadı');
+        });
+        return;
+      }
+      if (navigator.clipboard && shareData.url) {
+        navigator.clipboard.writeText(shareData.url)
+          .then(function() { showToast('Bağlantı kopyalandı'); })
+          .catch(function() { showToast('Bağlantı kopyalanamadı'); });
+        return;
+      }
+      showToast('Bu tarayıcı paylaşımı desteklemiyor');
+    });
+  });
+}
+
+function renderPostIcon(name) {
+  const paths = {
+    read: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/>',
+    external: '<path d="M15 3h6v6"/><path d="m10 14 11-11"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    bookmark: '<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z" />'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (paths[name] || '') + '</svg>';
+}
+
+function safePostUrl(value) {
+  if (!value) return '';
+  try {
+    const url = new URL(value, window.location.href);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function syncPostReadState(card) {
+  const article = card && state.articles.find(function(item) { return item.id === card.dataset.id; });
+  if (article && article.read) card.classList.add('post-read');
 }
 
 function showHomepage() {
