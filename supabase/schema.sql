@@ -9,12 +9,32 @@ create table if not exists public.feeds (
   name text not null,
   url text not null,
   favicon text,
+  platform text,
+  provider text,
   created_at timestamptz default now(),
   primary key (id, user_id)
 );
+alter table public.feeds add column if not exists platform text;
+alter table public.feeds add column if not exists provider text;
 alter table public.feeds enable row level security;
 create policy "Users own feeds" on public.feeds
-  for all using (auth.uid() = user_id);
+  for all using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+-- OAuth tokenları yalnızca Cloudflare Worker service_role üzerinden okunur.
+create table if not exists public.social_connections (
+  user_id uuid not null references auth.users on delete cascade,
+  provider text not null check (provider in ('instagram', 'tiktok', 'pinterest')),
+  access_token text not null,
+  refresh_token text,
+  expires_at timestamptz,
+  profile jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, provider)
+);
+alter table public.social_connections enable row level security;
+revoke all on public.social_connections from anon, authenticated;
+grant all on public.social_connections to service_role;
 
 -- notes tablosu
 create table if not exists public.notes (

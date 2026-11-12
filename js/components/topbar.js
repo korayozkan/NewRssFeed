@@ -8,6 +8,8 @@ function renderTopbarHTML() {
       <h1 class="page-title text-[14px] font-semibold text-[#ddd]">Anasayfa</h1>
     </div>
     <div class="flex items-center gap-1">
+      <button class="social-connect-btn px-2.5 py-1.5 rounded-md border border-[#222] text-[12px] text-[#888] bg-transparent hover:text-[#ddd] hover:border-[#444] cursor-pointer" type="button">+ Sosyal hesap
+      </button>
       <button class="icon-btn refresh-btn p-2 rounded-md bg-transparent border-0 text-[#888] hover:text-[#ddd] hover:bg-[#111] cursor-pointer" aria-label="Yenile" title="Yenile">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="23 4 23 10 17 10"/>

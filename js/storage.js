@@ -16,17 +16,21 @@
 // 1. UYGULAMA DURUMU KAYDETME / YÜKLEME
 // ─────────────────────────────────────────────────────────────────────────────
 
+function stateStorageKey(key) {
+  return state.user && state.user.id ? 'rss_user_' + state.user.id + '_' + key : 'rss_' + key;
+}
+
 function saveState() {
   try {
-    localStorage.setItem('rss_feeds',       JSON.stringify(state.feeds));
-    localStorage.setItem('rss_articles',    JSON.stringify(state.articles));
-    localStorage.setItem('rss_layout',      state.layout);
-    localStorage.setItem('rss_notes',       JSON.stringify(state.notes));
-    localStorage.setItem('rss_highlights',  JSON.stringify(state.highlights));
-    localStorage.setItem('rss_readHistory', JSON.stringify(state.readHistory));
-    localStorage.setItem('rss_typo',        JSON.stringify(state.typo));
-    localStorage.setItem('rss_daysFilter',  String(state.daysFilter));
-    localStorage.setItem('rss_settings',    JSON.stringify(state.settings));
+    localStorage.setItem(stateStorageKey('feeds'),       JSON.stringify(state.feeds));
+    localStorage.setItem(stateStorageKey('articles'),    JSON.stringify(state.articles));
+    localStorage.setItem(stateStorageKey('layout'),      state.layout);
+    localStorage.setItem(stateStorageKey('notes'),       JSON.stringify(state.notes));
+    localStorage.setItem(stateStorageKey('highlights'),  JSON.stringify(state.highlights));
+    localStorage.setItem(stateStorageKey('readHistory'), JSON.stringify(state.readHistory));
+    localStorage.setItem(stateStorageKey('typo'),        JSON.stringify(state.typo));
+    localStorage.setItem(stateStorageKey('daysFilter'),  String(state.daysFilter));
+    localStorage.setItem(stateStorageKey('settings'),    JSON.stringify(state.settings));
   } catch (_) {}
 
   // Supabase sync — fire-and-forget; hata uygulamayı durdurmaz
@@ -41,14 +45,14 @@ function saveState() {
 
 function loadState() {
   try {
-    var feeds       = localStorage.getItem('rss_feeds');
-    var articles    = localStorage.getItem('rss_articles');
-    var layout      = localStorage.getItem('rss_layout');
-    var notes       = localStorage.getItem('rss_notes');
-    var highlights  = localStorage.getItem('rss_highlights');
-    var readHistory = localStorage.getItem('rss_readHistory');
-    var typo        = localStorage.getItem('rss_typo');
-    var days        = localStorage.getItem('rss_daysFilter');
+    var feeds       = localStorage.getItem(stateStorageKey('feeds'));
+    var articles    = localStorage.getItem(stateStorageKey('articles'));
+    var layout      = localStorage.getItem(stateStorageKey('layout'));
+    var notes       = localStorage.getItem(stateStorageKey('notes'));
+    var highlights  = localStorage.getItem(stateStorageKey('highlights'));
+    var readHistory = localStorage.getItem(stateStorageKey('readHistory'));
+    var typo        = localStorage.getItem(stateStorageKey('typo'));
+    var days        = localStorage.getItem(stateStorageKey('daysFilter'));
 
     if (feeds)       state.feeds       = JSON.parse(feeds);
     if (articles)    state.articles    = JSON.parse(articles);
@@ -59,7 +63,7 @@ function loadState() {
     if (typo)        state.typo        = Object.assign({}, state.typo, JSON.parse(typo));
     if (days)        state.daysFilter  = Number(days);
 
-    var settings = localStorage.getItem('rss_settings');
+    var settings = localStorage.getItem(stateStorageKey('settings'));
     if (settings) state.settings = Object.assign({}, state.settings, JSON.parse(settings));
   } catch (_) {}
 }

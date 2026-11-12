@@ -72,6 +72,7 @@ async function init() {
   }
 
   bindEvents();
+  bindSocialEvents();
   bindSettingsEvents();
   bindTabEvents();
   bindSidebarNavEvents();

@@ -289,5 +289,10 @@ const SUGGESTED_VIDEO_FEEDS = [
 const SUPABASE_URL      = (typeof window !== 'undefined' && window.ENV_SUPABASE_URL)      || '';
 const SUPABASE_ANON_KEY = (typeof window !== 'undefined' && window.ENV_SUPABASE_ANON_KEY) || '';
 const CF_WORKER_URL     = (typeof window !== 'undefined' && window.ENV_CF_WORKER_URL)     || '';
+const SOCIAL_APP_IDS = {
+  instagram: (typeof window !== 'undefined' && window.ENV_INSTAGRAM_APP_ID) || '',
+  tiktok:    (typeof window !== 'undefined' && window.ENV_TIKTOK_CLIENT_KEY) || '',
+  pinterest: (typeof window !== 'undefined' && window.ENV_PINTEREST_APP_ID) || '',
+};
 
 

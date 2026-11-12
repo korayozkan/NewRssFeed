@@ -20,7 +20,7 @@
  * Mevcut kayıtlar güncellenir; yeni kayıtlar eklenir.
  *
  * @param {string} userId
- * @param {Array<{id: string, name: string, url: string, favicon: string|null}>} feeds
+ * @param {Array<{id: string, name: string, url: string, favicon: string|null, platform?: string, provider?: string}>} feeds
  * @returns {Promise<void>}
  */
 async function syncFeedsToSupabase(userId, feeds) {
@@ -34,6 +34,8 @@ async function syncFeedsToSupabase(userId, feeds) {
         name:    f.name,
         url:     f.url,
         favicon: f.favicon || null,
+        platform: f.platform || null,
+        provider: f.provider || null,
       };
     });
     var result = await client.from('feeds').upsert(rows, { onConflict: 'id,user_id' });

@@ -22,3 +22,8 @@
 window.ENV_SUPABASE_URL      = '';
 window.ENV_SUPABASE_ANON_KEY = '';
 window.ENV_CF_WORKER_URL     = '';
+
+// OAuth uygulama kimlikleri (gizli anahtarlar buraya konmaz).
+window.ENV_INSTAGRAM_APP_ID     = '';
+window.ENV_TIKTOK_CLIENT_KEY    = '';
+window.ENV_PINTEREST_APP_ID     = '';

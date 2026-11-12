@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hesap bağlantısı</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; color: #ddd; background: #090b0e; font: 15px system-ui, sans-serif; }
+    main { max-width: 360px; padding: 28px; text-align: center; }
+    p { color: #888; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hesap bağlantısı</h1>
+    <p class="status">Güvenli bağlantı tamamlanıyor…</p>
+  </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var state = params.get('state') || '';
+      var provider = state.split('.')[0];
+      var status = document.querySelector('.status');
+      if (!window.opener || !['instagram', 'tiktok', 'pinterest'].includes(provider)) {
+        status.textContent = 'Bağlantı penceresi bulunamadı. Uygulamaya dönüp yeniden dene.';
+        return;
+      }
+      window.opener.postMessage({
+        type: 'social-oauth-callback',
+        provider: provider,
+        state: state,
+        code: params.get('code') || '',
+        error: params.get('error') || params.get('error_description') || '',
+      }, window.location.origin);
+      status.textContent = 'Tamamlandı. Bu pencereyi kapatabilirsin.';
+      window.setTimeout(function () { window.close(); }, 500);
+    })();
+  </script>
+</body>
+</html>

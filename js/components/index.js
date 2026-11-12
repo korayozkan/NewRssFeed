@@ -28,4 +28,5 @@
   body.insertAdjacentHTML('beforeend', renderSettingsPanelHTML());
   body.insertAdjacentHTML('beforeend', renderLightboxHTML());
   body.insertAdjacentHTML('beforeend', renderAnalyticsPanelHTML());
+  body.insertAdjacentHTML('beforeend', renderSocialConnectionsHTML());
 })();

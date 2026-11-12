@@ -32,6 +32,15 @@ function warnNoWorker() {
  * @returns {Promise<object|null>}
  */
 async function fetchFeed(feed) {
+  if (feed.provider) {
+    const socialCacheKey = 'social:' + feed.provider + ':' + (state.user && state.user.id || 'local');
+    const cachedSocialFeed = getCachedFeed(socialCacheKey);
+    if (cachedSocialFeed) return cachedSocialFeed;
+    const socialData = await fetchSocialFeed(feed);
+    setCachedFeed(socialCacheKey, socialData);
+    return socialData;
+  }
+
   // CF Worker tanımlı değil — local ortamda sessizce atla
   if (!hasWorker()) {
     warnNoWorker();
@@ -324,6 +333,20 @@ function convertToRssUrl(rawUrl) {
   return rawUrl;
 }
 
+function detectFeedPlatform(feedUrl) {
+  try {
+    const host = new URL(feedUrl).hostname.replace(/^www\./, '').toLowerCase();
+    if (host === 'youtube.com' || host === 'youtu.be') return 'youtube';
+    if (host === 'instagram.com') return 'instagram';
+    if (host === 'tiktok.com') return 'tiktok';
+    if (host === 'medium.com') return 'medium';
+    if (host === 'github.com') return 'github';
+    if (host === 'reddit.com' || host === 'old.reddit.com') return 'reddit';
+    if (host === 'pinterest.com' || host === 'pin.it') return 'pinterest';
+  } catch (_) {}
+  return '';
+}
+
 // ── FEED CRUD ──────────────────────────────────────────────────────────────
 
 async function addFeed(rawUrl) {
@@ -339,7 +362,7 @@ async function addFeed(rawUrl) {
     return;
   }
 
-  const feed = { id: uid(), name: new URL(url).hostname, url, favicon: null };
+  const feed = { id: uid(), name: new URL(url).hostname, url, favicon: null, platform: detectFeedPlatform(url) };
   setLoading(true);
   try {
     const data = await fetchFeed(feed);
@@ -365,11 +388,14 @@ async function addFeed(rawUrl) {
 }
 
 function removeFeed(feedId) {
+  var removedFeed = state.feeds.find(function(feed) { return feed.id === feedId; });
+  if (removedFeed && removedFeed.provider) disconnectSocialProvider(removedFeed.provider);
   state.feeds    = state.feeds.filter(function(f) { return f.id !== feedId; });
   state.articles = state.articles.filter(function(a) { return a.feedId !== feedId; });
   if (state.activeFeedId === feedId) state.activeFeedId = 'home';
   saveState();
   renderFeedList();
+  if (typeof updateSocialConnectionRows === 'function') updateSocialConnectionRows();
   if (state.activeFeedId === 'home') { showHomepage(); renderHomepage(); }
   else if (state.activeFeedId === 'reels') { showReels(); renderReels(); }
   else { renderArticles(); }
